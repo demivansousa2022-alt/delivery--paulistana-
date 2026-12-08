@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Paulistana</title>
+<style>
+:root{--red:#d92732;--dark:#20232a;--cream:#fff8f0;--muted:#69707d;--green:#168653}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:#f5f6f8;color:var(--dark)}
+header{background:var(--dark);color:white;padding:15px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:21px}.brand span{color:#ff6b70}nav{display:flex;gap:7px;flex-wrap:wrap}button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--red);color:white}button.secondary{background:#eef0f3;color:var(--dark)}button.dark{background:var(--dark)}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:24px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#222630,#4a2228);color:white;border-radius:18px;padding:28px;margin-bottom:20px}.hero h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}.hero p{max-width:650px;color:#e6e6e6}
+.notice{background:#fff1d8;border:1px solid #f0d49b;padding:12px 14px;border-radius:12px;margin:14px 0;color:#684d17}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button.active{background:var(--dark);color:white}
+.panel{background:white;border-radius:16px;padding:20px;box-shadow:0 4px 18px #20232a0a;margin-bottom:18px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.product{border:1px solid #e8e9ed;border-radius:14px;overflow:hidden}.product .pic{height:125px;background:var(--cream);display:grid;place-items:center;font-size:48px}.product .body{padding:13px}.price{font-weight:900;color:var(--red);font-size:18px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d9dce2;border-radius:9px;font:inherit;margin:5px 0 12px;background:white}label{font-weight:700;font-size:13px}form{max-width:620px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f7f8fa;border-radius:12px;padding:14px}.stat strong{display:block;font-size:23px}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:99px;background:#e9f7ef;color:#126b42;padding:4px 9px;font-size:12px;font-weight:800}
+.item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:10px 0;align-items:center}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:1fr}header{align-items:flex-start}.hero{padding:22px}}
+</style></head>
+<body>
+<header><div class="brand">🚴 <span>DELIVERY</span> PAULISTANA</div><nav>
+<button class="secondary" onclick="show('cliente')">Cliente</button><button class="secondary" onclick="show('loja')">Lojista</button><button class="secondary" onclick="show('entregador')">Entregador</button><button class="secondary" onclick="show('admin')">Admin</button>
+</nav></header>
+<main>
+<section class="hero"><h1>Seu pedido, do seu jeito.</h1><p>Encontre lojas, peça seus produtos e acompanhe a entrega em um só lugar.</p><button onclick="show('cliente')">Começar a pedir</button></section>
+<div class="notice"><b>Versão demonstrativa:</b> esta é uma primeira versão navegável. Os pedidos, pagamentos, cadastro e localização funcionam apenas como simulação neste navegador. Para operar de verdade, será necessário conectar servidor, banco de dados, autenticação, gateway de pagamento e GPS em tempo real.</div>
+<div class="tabs" id="tabs"><button class="active" data-tab="cliente" onclick="show('cliente')">Área do cliente</button><button data-tab="loja" onclick="show('loja')">Área da loja</button><button data-tab="entregador" onclick="show('entregador')">Entregador</button><button data-tab="admin" onclick="show('admin')">Administração</button></div>
+
+<section id="cliente" class="view">
+<div class="panel"><h2>🛍️ Lojas disponíveis</h2><p class="muted">Escolha seus produtos e adicione ao carrinho.</p><div id="products" class="grid"></div></div>
+<div class="panel"><h2>🛒 Meu carrinho</h2><div id="cart"></div><div class="row"><div><label>Seu nome</label><input id="buyer" placeholder="Nome completo"></div><div><label>Endereço de entrega</label><input id="address" placeholder="Rua, número e bairro"></div></div><label>Forma de pagamento</label><select id="payment"><option>Pix (simulação)</option><option>Cartão (simulação)</option><option>Dinheiro na entrega</option></select><button onclick="checkout()">Finalizar pedido</button></div>
+<div class="panel"><h2>📍 Acompanhar pedido</h2><label>Número do pedido</label><input id="trackId" placeholder="Ex.: DP1001"><button class="dark" onclick="track()">Consultar</button><p id="trackingResult" class="muted">Digite o código recebido após finalizar um pedido.</p></div>
+</section>
+
+<section id="loja" class="view hidden">
+<div class="panel"><h2>🏪 Cadastro da loja</h2><p class="muted">Cadastre sua loja para aparecer na vitrine.</p><form id="storeForm" onsubmit="saveStore(event)"><label>Nome da loja</label><input id="storeName" required placeholder="Ex.: Lanches da Praça"><div class="row"><div><label>Responsável</label><input id="owner" required></div><div><label>Telefone / WhatsApp</label><input id="phone" required></div></div><label>Endereço</label><input id="storeAddress" required><button>Cadastrar loja</button></form><p id="storeMsg"></p></div>
+<div class="panel"><h2>➕ Cadastrar produto</h2><form onsubmit="addProduct(event)"><label>Nome do produto</label><input id="prodName" required placeholder="Ex.: X-Burger"><div class="row"><div><label>Preço (R$)</label><input id="prodPrice" type="number" min=".01" step=".01" required></div><div><label>Categoria</label><select id="prodCategory"><option>Lanches</option><option>Salgados</option><option>Bebidas</option><option>Mercado</option><option>Outros</option></select></div></div><label>Foto do produto (opcional)</label><input id="prodPhoto" type="file" accept="image/*"><button>Adicionar produto</button></form><p class="muted">Os produtos cadastrados aparecem na vitrine desta demonstração.</p></div>
+<div class="panel"><h2>📋 Pedidos da loja</h2><div id="storeOrders"></div></div>
+<div class="panel"><h2>💳 Plano da loja</h2><div class="stat"><strong>R$ 11,99/mês</strong>7 dias grátis • Pix ou cartão (a integrar)</div><p>Se a mensalidade vencer sem pagamento, a loja permanece visível na vitrine, mas fica bloqueada para receber novos pedidos.</p><button onclick="alert('Demonstração: checkout de assinatura ainda precisa ser conectado a um provedor de pagamento.')">Assinar / regularizar</button></div>
+</section>
+
+<section id="entregador" class="view hidden">
+<div class="panel"><h2>🛵 Painel do entregador</h2><p>Veja entregas disponíveis e atualize o andamento.</p><div id="courierOrders"></div><button class="dark" onclick="getLocation()">Compartilhar minha localização GPS</button><p id="gps" class="muted">A localização só será solicitada quando você tocar no botão.</p></div>
+</section>
+
+<section id="admin" class="view hidden">
+<div class="panel"><h2>⚙️ Painel administrativo</h2><div class="grid"><div class="stat"><strong id="storeCount">0</strong>Lojas cadastradas</div><div class="stat"><strong id="orderCount">0</strong>Pedidos criados</div><div class="stat"><strong>R$ 11,99</strong>Mensalidade por loja</div></div><h3>Lojas cadastradas</h3><div id="adminStores"></div><h3>Todos os pedidos</h3><div id="adminOrders"></div></div>
+</section>
+</main><footer>Delivery Paulistana • Protótipo demonstrativo</footer>
+<script>
+const seed=[{id:1,name:'X-Burger',price:18.9,category:'Lanches',emoji:'🍔'},{id:2,name:'Coxinha',price:7,category:'Salgados',emoji:'🥟'},{id:3,name:'Refrigerante',price:6,category:'Bebidas',emoji:'🥤'}];
+let products=JSON.parse(localStorage.getItem('dp_products')||'null')||seed;
+let stores=JSON.parse(localStorage.getItem('dp_stores')||'[]'),orders=JSON.parse(localStorage.getItem('dp_orders')||'[]'),cart=[];
+const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function persist(){localStorage.setItem('dp_products',JSON.stringify(products));localStorage.setItem('dp_stores',JSON.stringify(stores));localStorage.setItem('dp_orders',JSON.stringify(orders));render()}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));render()}
+function render(){
+document.getElementById('products').innerHTML=products.map(p=>`<article class="product"><div class="pic">${p.photo?`<img src="${p.photo}" style="width:100%;height:125px;object-fit:cover">`:p.emoji||'🍽️'}</div><div class="body"><b>${esc(p.name)}</b><p class="muted">${esc(p.category||'Produtos')}</p><div class="item"><span class="price">${money(p.price)}</span><button onclick="addCart(${p.id})">Adicionar</button></div></div></article>`).join('');
+document.getElementById('cart').innerHTML=cart.length?cart.map((p,i)=>`<div class="item"><span>${esc(p.name)} × ${p.qty}</span><span>${money(p.price*p.qty)} <button class="secondary" onclick="removeCart(${i})">−</button></span></div>`).join('')+`<h3>Total: ${money(cart.reduce((s,p)=>s+p.price*p.qty,0))}</h3>`:'<p class="muted">Seu carrinho está vazio.</p>';
+const orderHtml=o=>`<div class="item"><span><b>${o.id}</b> • ${esc(o.buyer)} • ${money(o.total)}<br><small class="muted">${esc(o.address)} · ${esc(o.payment)}</small></span><span class="pill">${esc(o.status)}</span></div>`;
+document.getElementById('storeOrders').innerHTML=orders.length?orders.map(orderHtml).join(''):'<p class="muted">Nenhum pedido ainda.</p>';
+document.getElementById('courierOrders').innerHTML=orders.length?orders.map(o=>`<div class="item"><span>${o.id} • ${esc(o.address)}<br><small>${esc(o.status)}</small></span><button onclick="advance('${o.id}')">Atualizar etapa</button></div>`).join(''):'<p class="muted">Nenhuma entrega disponível.</p>';
+document.getElementById('adminStores').innerHTML=stores.length?stores.map((s,i)=>`<div class="item"><span><b>${esc(s.name)}</b><br><small>${esc(s.owner)} • ${esc(s.phone)}</small></span><button class="secondary" onclick="toggleStore(${i})">${s.active?'Ativa':'Bloqueada'}</button></div>`).join(''):'<p class="muted">Nenhuma loja cadastrada.</p>';
+document.getElementById('adminOrders').innerHTML=orders.length?orders.map(orderHtml).join(''):'<p class="muted">Nenhum pedido.</p>';
+document.getElementById('storeCount').textContent=stores.length;document.getElementById('orderCount').textContent=orders.length;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addCart(id){let p=products.find(x=>x.id===id);let old=cart.find(x=>x.id===id);old?old.qty++:cart.push({...p,qty:1});render()}
+function removeCart(i){cart[i].qty--;if(!cart[i].qty)cart.splice(i,1);render()}
+function checkout(){if(!cart.length)return alert('Adicione produtos ao carrinho.');let buyer=document.getElementById('buyer').value.trim(),address=document.getElementById('address').value.trim();if(!buyer||!address)return alert('Informe seu nome e endereço.');let id='DP'+(1001+orders.length);orders.unshift({id,buyer,address,payment:document.getElementById('payment').value,total:cart.reduce((s,p)=>s+p.price*p.qty,0),items:cart.map(p=>({name:p.name,qty:p.qty})),status:'Pedido recebido'});cart=[];persist();document.getElementById('trackId').value=id;document.getElementById('trackingResult').textContent='Pedido criado! Código: '+id;alert('Pedido de demonstração criado: '+id)}
+function track(){let id=document.getElementById('trackId').value.trim().toUpperCase(),o=orders.find(x=>x.id===id);document.getElementById('trackingResult').textContent=o?`Pedido ${o.id}: ${o.status}. Endereço: ${o.address}`:'Pedido não encontrado. Confira o código.'}
+function advance(id){let o=orders.find(x=>x.id===id),steps=['Pedido recebido','Em preparação','Saiu para entrega','Entregue'];o.status=steps[Math.min(steps.indexOf(o.status)+1,3)];persist()}
+function saveStore(e){e.preventDefault();stores.push({name:storeName.value,owner:owner.value,phone:phone.value,address:storeAddress.value,active:true});persist();storeMsg.textContent='Loja cadastrada na demonstração!'}
+function addProduct(e){e.preventDefault();let file=prodPhoto.files[0],add=photo=>{products.push({id:Date.now(),name:prodName.value,price:Number(prodPrice.value),category:prodCategory.value,photo});persist();e.target.reset();alert('Produto adicionado à vitrine!')};if(file){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add(null)}
+function toggleStore(i){stores[i].active=!stores[i].active;persist()}
+function getLocation(){let el=document.getElementById('gps');if(!navigator.geolocation){el.textContent='GPS não disponível neste navegador.';return}el.textContent='Solicitando permissão de localização…';navigator.geolocation.getCurrentPosition(p=>el.textContent=`Localização de demonstração capturada: ${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}. Rastreamento contínuo ainda precisa de servidor.`,e=>el.textContent='Não foi possível obter localização: '+e.message,{enableHighAccuracy:true})}
+render();
+</script></body></html>
